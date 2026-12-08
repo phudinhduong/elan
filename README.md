@@ -1,6 +1,6 @@
-# THT Orchid Farm
+# Elan Orchid Farm
 
-Website for THT Orchid Farm, built with Next.js 16 (App Router), React 19 and Tailwind CSS v4.
+Website for Elan Orchid Farm, built with Next.js 16 (App Router), React 19 and Tailwind CSS v4.
 
 ## Run locally
 

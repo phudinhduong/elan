@@ -51,7 +51,7 @@ function Home() {
             <a href="#care" className="btn-ghost">{t("hero.careGuide")}</a>
           </div>
         </div>
-        <div className="hero-image-col"><div className="orchid-label">THT</div></div>
+        <div className="hero-image-col"><div className="orchid-label">Elan</div></div>
         <div className="scroll-hint"><div className="scroll-hint-line" />Scroll</div>
       </section>
 
@@ -185,19 +185,21 @@ function Home() {
               <p className="map-eyebrow">{t("map.eyebrow")}</p>
               <h2 className="map-title"><span>{t("map.title")}</span> <em>{t("map.title.em")}</em></h2>
             </div>
+            {/* Hidden: map/address/email still point to THT — restore once Elan's are known.
             <div className="map-frame">
               <iframe
                 src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3906.715437005614!2d108.43386467692076!3d11.714555888497113!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x317139ad03a9c611%3A0x3d310cb5cbf9f7ec!2sTHT%20FARM%20JSC!5e0!3m2!1sen!2sus!4v1776192802085!5m2!1sen!2sus"
-                allowFullScreen loading="lazy" referrerPolicy="no-referrer-when-downgrade" title="THT Orchid Farm location map" />
+                allowFullScreen loading="lazy" referrerPolicy="no-referrer-when-downgrade" title="Elan Orchid Farm location map" />
             </div>
+            <Row icon="📍" label={t("map.address.label")}><span dangerouslySetInnerHTML={{ __html: t("map.address.value") }} /></Row>
+            */}
             <div className="map-details">
-              <Row icon="📍" label={t("map.address.label")}><span dangerouslySetInnerHTML={{ __html: t("map.address.value") }} /></Row>
-              <Row icon="📞" label={t("map.hotline.label")}><a href="tel:+84909189651">0909 189 651</a></Row>
+              <Row icon="📞" label={t("map.hotline.label")}><a href="tel:+84922696969">0922 696 969</a></Row>
               <Row icon="🕐" label={t("map.visits.label")}>{t("map.visits.value")}</Row>
               <Row icon="🌿" label={t("map.shipping.label")}>{t("map.shipping.value")}</Row>
-              <Row icon="✉️" label={t("map.email.label")}><a href="mailto:info@thtfarm.com">info@thtfarm.com</a></Row>
+              {/* <Row icon="✉️" label={t("map.email.label")}><a href="mailto:info@thtfarm.com">info@thtfarm.com</a></Row>
               <a className="map-directions" target="_blank" rel="noopener"
-                href="https://www.google.com/maps/search/?api=1&query=Thôn+Lạc+Thạnh,+Đơn+Dương,+Lâm+Đồng,+Vietnam">{t("map.directions")}</a>
+                href="https://www.google.com/maps/search/?api=1&query=Thôn+Lạc+Thạnh,+Đơn+Dương,+Lâm+Đồng,+Vietnam">{t("map.directions")}</a> */}
             </div>
           </div>
         </div>

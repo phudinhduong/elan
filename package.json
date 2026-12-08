@@ -2,7 +2,7 @@
   "name": "thtfarm",
   "version": "1.0.0",
   "private": true,
-  "description": "THT Orchid Farm website",
+  "description": "Elan Orchid Farm website",
   "engines": {
     "node": ">=24"
   },

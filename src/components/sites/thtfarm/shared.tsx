@@ -19,13 +19,13 @@ const dict = translations as Record<Lang, Record<string, string>>;
 const SUPABASE_URL = "https://hzdevyyfpfximwlycnui.supabase.co";
 // public anon key, shipped client-side by the source site as well
 const SUPABASE_ANON_KEY = "sb_publishable_fMvTRik9L-d-YvK1HIeXJA_6CPOEuVP";
-const ZALO_URL = "https://zalo.me/0909189651";
+const ZALO_URL = "https://zalo.me/0922696969";
 
 export const normalize = (s: string) =>
   s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase();
 
 export function buildOrderMessage(f: Record<string, string | undefined> = {}) {
-  const lines = ["Hello THT Orchid Farm! / Xin chào THT Orchid Farm!", ""];
+  const lines = ["Hello Elan Orchid Farm! / Xin chào Elan Orchid Farm!", ""];
   if (f.variety) lines.push("Variety / Giống: " + f.variety);
   if (f.interest) lines.push("Interested in / Quan tâm: " + f.interest);
   if (f.quantity) lines.push("Quantity / Số lượng: " + f.quantity);
@@ -61,7 +61,7 @@ export function StockBadge({ id }: { id: string }) {
 }
 
 export function SiteShell({ children, solidNav = false }: { children: React.ReactNode; solidNav?: boolean }) {
-  const [lang, setLang] = useState<Lang>("en");
+  const [lang, setLang] = useState<Lang>("vi");
   const [scrolled, setScrolled] = useState(false);
   const [menu, setMenu] = useState(false);
   const [avail, setAvail] = useState<Record<string, number>>({});
@@ -111,7 +111,7 @@ export function SiteShell({ children, solidNav = false }: { children: React.Reac
   return (
     <SiteCtx.Provider value={{ lang, t, avail, openZalo }}>
       <nav id="nav" className={scrolled || solidNav ? "scrolled" : ""}>
-        <a className="nav-logo" href="/">THT Orchid Farm</a>
+        <a className="nav-logo" href="/">Elan Orchid Farm</a>
         <ul className="nav-links">
           <li><a href="/varieties">{t("nav.varieties")}</a></li>
           <li><a href="/#about">{t("nav.ourFarm")}</a></li>
@@ -140,15 +140,15 @@ export function SiteShell({ children, solidNav = false }: { children: React.Reac
       {children}
 
       <footer>
-        <div className="footer-logo">THT Orchid Farm</div>
+        <div className="footer-logo">Elan Orchid Farm</div>
         <p className="footer-copy">{t("footer.copy")}</p>
         <div className="footer-links">
           <a href="/varieties">{t("nav.varieties")}</a>
           <a href="/#about">{t("nav.ourFarm")}</a>
           <a href="/#care">{t("nav.careGuide")}</a>
           <a href="/#contact">{t("nav.contact")}</a>
-          <a href="tel:+84909189651">0909 189 651</a>
-          <a href="mailto:info@thtfarm.com">info@thtfarm.com</a>
+          <a href="tel:+84922696969">0922 696 969</a>
+          {/* <a href="mailto:info@thtfarm.com">info@thtfarm.com</a> */}
         </div>
       </footer>
 

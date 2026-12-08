@@ -17,7 +17,7 @@ function Detail() {
   const [ordered, setOrdered] = useState(false);
 
   useEffect(() => {
-    document.title = v ? `${lang === "vi" ? v.name_vi : v.name} — THT Orchid Farm` : "Not found — THT Orchid Farm";
+    document.title = v ? `${lang === "vi" ? v.name_vi : v.name} — Elan Orchid Farm` : "Not found — Elan Orchid Farm";
   }, [v, lang]);
 
   if (!v) {
