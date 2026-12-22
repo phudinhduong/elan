@@ -1,179 +1,130 @@
-/* eslint-disable @next/next/no-html-link-for-pages -- plain anchors mirror the source site's full page loads */
+/* eslint-disable @next/next/no-img-element -- plain images, as elsewhere in this site */
 "use client";
 
-import { useMemo, useState } from "react";
-import { SiteShell, StockBadge, ZALO_URL, normalize, useFadeUp, useSite, varieties, type Variety } from "./shared";
+import { Arrow, COLORS, IMG, LeafLine, SiteShell, ZALO_URL, useFadeUp, useSite, varieties } from "./shared";
 
-const IMG = "/sites/thtfarm/images/";
+// Greenhouse photos standing for each colour group.
+const TILES: Record<string, string> = {
+  "hong-trang": "MF3011.jpg", "vang-xanh": "MF412.jpg", cam: "MF511.jpg", "tim-dot-bien": "MF820.jpg", mini: "CL62.jpg",
+};
+const USPS = {
+  since: "M24 42V22M24 28C12 28 8 20 8 12c10 0 16 5 16 16Zm0-6c0-10 6-15 16-15 0 9-5 15-16 15",
+  origin: "M24 5l15 6v12c0 10-6 16-15 20C15 39 9 33 9 23V11zM17 23l5 5 10-10",
+  area: "M5 42V22a9 9 0 0 1 18 0v20M23 22a10 10 0 0 1 20 0v20M3 42h42M14 13v29M33 12v30",
+  output: "M14 30h20l-3 13H17zM24 30V16M24 16c-7 0-9-4-9-9 6 0 9 3 9 9Zm0 0c7 0 9-4 9-9-6 0-9 3-9 9Zm0 10c-6 0-9-2-11-6 6-1 10 1 11 6Z",
+};
+const CARE = {
+  light: "M24 15a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM24 4v5M24 39v5M4 24h5M39 24h5M10 10l3 3M35 35l3 3M38 10l-3 3M13 35l-3 3",
+  watering: "M24 5c8 11 13 17 13 24a13 13 0 0 1-26 0c0-7 5-13 13-24ZM18 30a6 6 0 0 0 6 6",
+  temperature: "M19 28V10a5 5 0 0 1 10 0v18a9 9 0 1 1-10 0ZM24 18v17",
+  feeding: "M8 40C8 18 20 8 40 8c0 22-10 32-28 28M8 40c4-10 11-17 20-21",
+};
+
+const Icon = ({ d }: { d: string }) => <svg className="line-icon" viewBox="0 0 48 48" aria-hidden="true"><path d={d} /></svg>;
 
 export function ThtFarmPage() {
   return <SiteShell><Home /></SiteShell>;
 }
 
 function Home() {
-  const { lang, t, tv } = useSite();
-  const [query, setQuery] = useState("");
-  const vname = (v: Variety) => (lang === "vi" ? v.name_vi : v.name);
-
-  const shown = useMemo(() => {
-    const q = normalize(query.trim());
-    return q ? varieties.filter((v) => [v.id, v.name, v.name_vi].some((s) => normalize(s).includes(q))) : varieties;
-  }, [query]);
-  useFadeUp(shown);
+  const { t } = useSite();
+  useFadeUp(null);
 
   return (
     <>
-      <section id="hero">
-        <div className="hero-bg">{/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={IMG + "Queen.jpg"} alt="Pink Queen phalaenopsis orchid in bloom" />
+      <section className="hero">
+        <img className="hero-img" src={IMG + "Queen.webp"} alt="" fetchPriority="high" />
+        <div className="hero-leaf leaf" />
+        <LeafLine className="hero-line" />
+        <div className="hero-text">
+          <h1>{t("hero.title")}<br />{t("hero.title.em")}</h1>
+          <p>{t("hero.eyebrow")}</p>
         </div>
-        <div className="hero-text-overlay" />
-        <div className="hero-right-vignette" />
-        <div className="hero-text fade-up">
-          <p className="hero-eyebrow">{t("hero.eyebrow")}</p>
-          <h1 className="hero-title"><span>{t("hero.title")}</span><br /><em>{t("hero.title.em")}</em></h1>
-          <p className="hero-desc">{t("hero.desc")}</p>
-          <div className="hero-actions">
-            <a className="btn-primary" href="/varieties">{t("hero.browseVarieties")}</a>
-            <a href="#care" className="btn-ghost">{t("hero.careGuide")}</a>
-          </div>
+        <div className="hero-cards">
+          {["hong-trang", "vang-xanh", "tim-dot-bien"].map((c) => (
+            <a key={c} href={`/varieties?color=${c}`}>
+              <img src={varieties.find((v) => v.color === c && !v.photo)?.image} alt="" />
+              {t(`color.${c}`)}
+            </a>
+          ))}
         </div>
-        <div className="hero-image-col"><div className="orchid-label">Elan</div></div>
-        <div className="scroll-hint"><div className="scroll-hint-line" />{t("hero.scroll")}</div>
       </section>
 
-      <section id="varieties">
-        <div className="varieties-header fade-up">
-          <div>
-            <p className="section-eyebrow">{t("varieties.eyebrow")}</p>
-            <h2 className="section-title"><span>{t("varieties.title")}</span> <em>{t("varieties.title.em")}</em></h2>
+      <section className="intro wrap">
+        <p className="intro-text fade-up">{t("hero.desc")}</p>
+        <ul className="usps fade-up">
+          {Object.entries(USPS).map(([k, d]) => <li key={k}><Icon d={d} />{t(`usp.${k}`)}</li>)}
+        </ul>
+        <a className="more" href="#about">{t("intro.more")}<Arrow /></a>
+      </section>
+
+      <section className="breeds" id="varieties">
+        <div className="wrap">
+          <div className="section-head">
+            <h2>{t("varieties.title")} {t("varieties.title.em")}</h2>
+            <a className="more" href="/varieties">{t("varieties.all")}<Arrow /></a>
           </div>
-          <a href="#contact" className="btn-ghost" style={{ color: "var(--bark)", borderColor: "rgba(45,36,24,0.3)" }}>{t("varieties.requestCustom")}</a>
-        </div>
-        <div className="varieties-search fade-up">
-          <input type="search" className="varieties-search-input" autoComplete="off" value={query}
-            onChange={(e) => setQuery(e.target.value)} placeholder={t("catalog.search.placeholder")}
-            aria-label={t("catalog.search.placeholder")} />
-        </div>
-        <div className="varieties-grid">
-          {shown.length === 0 && <p className="catalog-empty">{t("catalog.search.noresults")}</p>}
-          {shown.map((v) => {
-            const badge = lang === "vi" && v.badge_vi ? v.badge_vi : v.badge;
-            return (
-              <a key={v.id} href={`/variety.html?id=${v.id}`} className="variety-card fade-up">
-                <div className="card-image">
-                  {v.image
-                    // eslint-disable-next-line @next/next/no-img-element
-                    ? <img src={v.image} alt={v.name} style={{ width: "100%", height: "100%", objectFit: "contain", display: "block" }} loading="lazy" />
-                    : <div className={`card-image-fill ${v.fill}`} />}
-                  {badge && <span className="card-badge">{badge}</span>}
-                </div>
-                <div className="card-body">
-                  <p className="card-variety">{tv(v.species)}</p>
-                  <h3 className="card-name">{vname(v)}</h3>
-                  <p className="card-desc">{lang === "vi" ? v.shortDesc_vi : v.shortDesc}</p>
-                  <div className="card-footer">
-                    <span className="card-btn">{t("varieties.viewDetails")}</span>
-                    <StockBadge id={v.id} />
-                  </div>
-                </div>
+          <div className="tiles">
+            {COLORS.map((c) => (
+              <a key={c} className="tile fade-up" href={`/varieties?color=${c}`}>
+                <img src={IMG + TILES[c]} alt="" loading="lazy" />
+                <span className="tile-leaf leaf"><span>{t(`color.${c}`)}<small>{varieties.filter((v) => v.color === c).length} {t("varieties.count")}</small></span><Arrow /></span>
               </a>
-            );
-          })}
+            ))}
+            <a className="tile fade-up" href="/varieties">
+              <img src={IMG + "MF3012b.jpg"} alt="" loading="lazy" />
+              <span className="tile-leaf leaf"><span>{t("varieties.all")}<small>{varieties.length} {t("varieties.count")}</small></span><Arrow /></span>
+            </a>
+          </div>
         </div>
       </section>
 
-      <section id="about">
-        <div className="about-image-wrap fade-up">
-          <div className="about-img-block">{/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={IMG + "Farm.jpg"} alt="Vườn lan" style={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: 4 }} />
-          </div>
-          <div className="about-stat">
-            <div className="stat-number">{t("about.stat.number")}</div>
-            <div className="stat-label">{t("about.stat.label")}</div>
-          </div>
+      <section className="about" id="about">
+        <div className="about-photo">
+          <img className="leaf" src={IMG + "Farm.webp"} alt={t("about.photo")} loading="lazy" />
+          <LeafLine className="about-line" />
         </div>
         <div className="about-text fade-up">
-          <p className="section-eyebrow">{t("about.eyebrow")}</p>
-          <h2 className="section-title"><span>{t("about.title")}</span> <em>{t("about.title.em")}</em></h2>
-          <p className="about-body">{t("about.company.value")}</p>
-          <p className="about-body about-tax">{t("about.tax")}</p>
-          <div className="about-highlights">
+          <h2>{t("about.title")} {t("about.title.em")}</h2>
+          <p>{t("about.company.value")}</p>
+          <dl>
             {["cold", "hot"].map((k) => (
-              <div className="highlight" key={k}>
-                <div className="highlight-title">{t(`about.${k}.title`)}</div>
-                <div className="highlight-value">{t(`about.${k}.value`)}</div>
-                <div className="highlight-output">{t(`about.${k}.output`)}</div>
-                <div className="highlight-desc">{t(`about.${k}.address`)}</div>
+              <div key={k}>
+                <dt>{t(`about.${k}.title`)}</dt>
+                <dd><strong>{t(`about.${k}.value`)}</strong>{t(`about.${k}.output`)}<br />{t(`about.${k}.address`)}</dd>
               </div>
             ))}
-          </div>
+          </dl>
+          <a className="more" href="#contact">{t("nav.contact")}<Arrow /></a>
         </div>
       </section>
 
-      <section id="care">
-        <p className="section-eyebrow">{t("care.eyebrow")}</p>
-        <h2 className="section-title"><span>{t("care.title")}</span> <em>{t("care.title.em")}</em></h2>
+      <section className="care wrap" id="care">
+        <div className="section-head"><h2>{t("care.title")} {t("care.title.em")}</h2></div>
         <div className="care-grid">
-          {([["☀", "light"], ["💧", "watering"], ["🌡", "temperature"], ["🌿", "feeding"]] as const).map(([icon, k]) => (
-            <div className="care-item fade-up" key={k}>
-              <div className="care-icon">{icon}</div>
-              <h3 className="care-item-title">{t(`care.${k}.title`)}</h3>
-              <p className="care-item-desc">{t(`care.${k}.desc`)}</p>
+          {Object.entries(CARE).map(([k, d]) => (
+            <div className="care-card fade-up" key={k}>
+              <Icon d={d} />
+              <h3>{t(`care.${k}.title`)}</h3>
+              <p>{t(`care.${k}.desc`)}</p>
             </div>
           ))}
         </div>
       </section>
 
-      <section id="contact">
-        <div className="contact-grid fade-up">
-          <div>
-            <div className="contact-header">
-              <p className="section-eyebrow">{t("contact.eyebrow")}</p>
-              <h2 className="section-title"><span>{t("contact.title")}</span> <em>{t("contact.title.em")}</em></h2>
-              <p className="contact-intro">{t("contact.intro")}</p>
-            </div>
-            <a className="form-submit" href={ZALO_URL} target="_blank" rel="noopener">{t("contact.form.send")}</a>
+      <section className="wrap" id="contact">
+        <div className="cta">
+          <div className="cta-text">
+            <h2>{t("contact.title")} {t("contact.title.em")}</h2>
+            <p>{t("contact.intro")}</p>
+            <a className="btn" href={ZALO_URL} target="_blank" rel="noopener">{t("contact.form.send")}</a>
+            <dl>
+              {["visits", "shipping"].map((k) => <div key={k}><dt>{t(`map.${k}.label`)}</dt><dd>{t(`map.${k}.value`)}</dd></div>)}
+            </dl>
           </div>
-          <div className="map-panel">
-            <div>
-              <p className="map-eyebrow">{t("map.eyebrow")}</p>
-              <h2 className="map-title"><span>{t("map.title")}</span> <em>{t("map.title.em")}</em></h2>
-            </div>
-            {/* Hidden: map/address/email still point to THT — restore once Elan's are known.
-            <div className="map-frame">
-              <iframe
-                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3906.715437005614!2d108.43386467692076!3d11.714555888497113!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x317139ad03a9c611%3A0x3d310cb5cbf9f7ec!2sTHT%20FARM%20JSC!5e0!3m2!1sen!2sus!4v1776192802085!5m2!1sen!2sus"
-                allowFullScreen loading="lazy" referrerPolicy="no-referrer-when-downgrade" title="Elan Orchid Farm location map" />
-            </div>
-            <Row icon="📍" label={t("map.address.label")}><span dangerouslySetInnerHTML={{ __html: t("map.address.value") }} /></Row>
-            */}
-            <div className="map-details">
-              <Row icon="📍" label={t("about.cold.title")}>{t("about.cold.address")}</Row>
-              <Row icon="📍" label={t("about.hot.title")}>{t("about.hot.address")}</Row>
-              <Row icon="📞" label={t("map.hotline.label")}><a href="tel:+84922696969">0922 696 969</a></Row>
-              <Row icon="🕐" label={t("map.visits.label")}>{t("map.visits.value")}</Row>
-              <Row icon="🌿" label={t("map.shipping.label")}>{t("map.shipping.value")}</Row>
-              {/* <Row icon="✉️" label={t("map.email.label")}><a href="mailto:info@thtfarm.com">info@thtfarm.com</a></Row>
-              <a className="map-directions" target="_blank" rel="noopener"
-                href="https://www.google.com/maps/search/?api=1&query=Thôn+Lạc+Thạnh,+Đơn+Dương,+Lâm+Đồng,+Vietnam">{t("map.directions")}</a> */}
-            </div>
-          </div>
+          <img src={IMG + "MF310b.jpg"} alt="" loading="lazy" />
         </div>
       </section>
-
     </>
-  );
-}
-
-function Row({ icon, label, children }: { icon: string; label: string; children: React.ReactNode }) {
-  return (
-    <div className="map-detail-row">
-      <div className="map-detail-icon">{icon}</div>
-      <div>
-        <div className="map-detail-label">{label}</div>
-        <div className="map-detail-value">{children}</div>
-      </div>
-    </div>
   );
 }

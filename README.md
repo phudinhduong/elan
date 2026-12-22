@@ -16,9 +16,9 @@ npm run check    # lint + typecheck + production build
 
 - `src/app/` — routes: `/`, `/varieties`, `/variety.html?id=<code>`
 - `src/components/sites/thtfarm/` — page components, styles and data
-  - `data/varieties.json` — variety catalog (generated from `data/th-colors.json`)
+  - `data/varieties.json` — variety catalog; `photo: true` marks images that keep their photo background
   - `data/translations.json` — EN/VI strings
-- `public/sites/thtfarm/` — images and favicon (`images/th/<color>/<code>.png`)
+- `public/sites/thtfarm/` — images and favicon (`images/th/<color>/<code>.webp` or `.png`)
 
 ## Deploy to Vercel
 

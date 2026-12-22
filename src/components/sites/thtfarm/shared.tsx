@@ -8,24 +8,22 @@ import varietiesData from "./data/varieties.json";
 
 export type Lang = "en" | "vi";
 export type Variety = {
-  id: string; name: string; name_vi: string; shortDesc: string; shortDesc_vi: string;
-  longDesc: string; longDesc_vi: string; species: string; fill: string;
-  badge: string | null; badge_vi: string | null; image?: string | null; images?: string[];
+  id: string; color: string; name: string; name_vi: string; longDesc: string; longDesc_vi: string;
+  species: string; image: string; photo?: boolean;
   pot: string; bloom: string; light: string; care: string; watering: string; temperature: string;
 };
-export const varieties = varietiesData as unknown as Variety[];
+export const varieties: Variety[] = varietiesData;
+export const COLORS = ["hong-trang", "vang-xanh", "cam", "tim-dot-bien", "mini"];
+export const IMG = "/sites/thtfarm/images/";
 const dict = translations as Record<Lang, Record<string, string>>;
 
-const SUPABASE_URL = "https://hzdevyyfpfximwlycnui.supabase.co";
-// public anon key, shipped client-side by the source site as well
-const SUPABASE_ANON_KEY = "sb_publishable_fMvTRik9L-d-YvK1HIeXJA_6CPOEuVP";
 export const ZALO_URL = "https://zalo.me/0922696969";
 
 export const normalize = (s: string) =>
-  s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase();
+  s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").replace(/\s/g, "").toLowerCase();
 
 export const buildOrderMessage = (variety: string) =>
-  `Xin chào Elan Orchid Farm!\n\nTôi muốn đặt giống: ${variety}`;
+  `Xin chào Elan Orchid Farm!\n\nTôi muốn nhận báo giá giống: ${variety}`;
 
 // Variety spec values are stored in English; Vietnamese shown when lang is "vi".
 const VI_VALUES: Record<string, string> = {
@@ -37,10 +35,7 @@ const VI_VALUES: Record<string, string> = {
   "Every 7–10 days": "7–10 ngày tưới một lần",
 };
 
-type Ctx = {
-  lang: Lang; t: (k: string) => string; tv: (s: string) => string; avail: Record<string, number>;
-  openZalo: (text: string) => void;
-};
+type Ctx = { lang: Lang; t: (k: string) => string; tv: (s: string) => string; openZalo: (text: string) => void };
 const SiteCtx = createContext<Ctx>(null as unknown as Ctx);
 export const useSite = () => useContext(SiteCtx);
 
@@ -55,18 +50,55 @@ export function useFadeUp(dep: unknown) {
   }, [dep]);
 }
 
-export function StockBadge({ id }: { id: string }) {
-  const { avail, t } = useSite();
-  const n = avail[id];
-  if (typeof n !== "number") return null;
-  return <span className={`stock-badge stock-${n <= 0 ? "out" : "in"}`}>{t(n <= 0 ? "stock.soldout" : "stock.available")}</span>;
+/** Round arrow drawn after a link or button label. */
+export function Arrow({ back = false }: { back?: boolean }) {
+  return (
+    <svg className="arrow" viewBox="0 0 40 40" aria-hidden="true">
+      <circle cx="20" cy="20" r="19" />
+      <path d={back ? "M29 20H11m7-7-7 7 7 7" : "M11 20h18m-7-7 7 7-7 7"} />
+    </svg>
+  );
 }
 
-export function SiteShell({ children, solidNav = false }: { children: React.ReactNode; solidNav?: boolean }) {
+/** Thin leaf outline used as page decoration. */
+export function LeafLine({ className }: { className: string }) {
+  return (
+    <svg className={`leaf-line ${className}`} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 1C35 -4 75 12 100 37C75 70 40 98 0 99" />
+    </svg>
+  );
+}
+
+export function VarietyCard({ v }: { v: Variety }) {
+  const { t } = useSite();
+  return (
+    <a href={`/variety.html?id=${encodeURIComponent(v.id)}`} className="v-card fade-up">
+      <div className={`v-card-img${v.photo ? " photo" : ""}`}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={v.image} alt="" loading="lazy" />
+      </div>
+      <h3>{v.id}</h3>
+      <p>{t(`color.${v.color}`)}</p>
+    </a>
+  );
+}
+
+function Logo() {
+  return (
+    <a className="logo" href="/" aria-label="Elan Orchid Farm">
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        {[0, 72, 144, 216, 288].map((r) => <ellipse key={r} cx="32" cy="15" rx="8" ry="13" transform={`rotate(${r} 32 32)`} />)}
+        <circle cx="32" cy="32" r="6" />
+      </svg>
+      <span><strong>Elan</strong><small>Orchid Farm</small></span>
+    </a>
+  );
+}
+
+export function SiteShell({ children }: { children: React.ReactNode }) {
   const [lang, setLang] = useState<Lang>("vi");
   const [scrolled, setScrolled] = useState(false);
   const [menu, setMenu] = useState(false);
-  const [avail, setAvail] = useState<Record<string, number>>({});
   const [zalo, setZalo] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
@@ -81,13 +113,6 @@ export function SiteShell({ children, solidNav = false }: { children: React.Reac
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { setMenu(false); setZalo(null); } };
     window.addEventListener("scroll", onScroll);
     document.addEventListener("keydown", onKey);
-    fetch(`${SUPABASE_URL}/functions/v1/availability`, {
-      headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` },
-    })
-      .then((r) => (r.ok ? r.json() : []))
-      .then((rows: { id: string; available_now: number }[]) =>
-        setAvail(Object.fromEntries(rows.map((r) => [r.id, r.available_now]))))
-      .catch(() => {});
     return () => { window.removeEventListener("scroll", onScroll); document.removeEventListener("keydown", onKey); };
   }, []);
 
@@ -103,69 +128,73 @@ export function SiteShell({ children, solidNav = false }: { children: React.Reac
     setZalo(text);
   };
 
-  const langBtns = (
+  const links = (
     <>
-      <button className={`lang-btn${lang === "en" ? " active" : ""}`} onClick={() => pickLang("en")}>EN</button>
-      <span className="lang-sep">|</span>
-      <button className={`lang-btn${lang === "vi" ? " active" : ""}`} onClick={() => pickLang("vi")}>VI</button>
+      <a href="/varieties">{t("nav.varieties")}</a>
+      <a href="/#about">{t("nav.ourFarm")}</a>
+      <a href="/#care">{t("nav.careGuide")}</a>
+      <a href="/#contact">{t("nav.contact")}</a>
     </>
   );
 
   return (
-    <SiteCtx.Provider value={{ lang, t, tv, avail, openZalo }}>
-      <nav id="nav" className={scrolled || solidNav ? "scrolled" : ""}>
-        <a className="nav-logo" href="/">Elan Orchid Farm</a>
-        <ul className="nav-links">
-          <li><a href="/varieties">{t("nav.varieties")}</a></li>
-          <li><a href="/#about">{t("nav.ourFarm")}</a></li>
-          <li><a href="/#care">{t("nav.careGuide")}</a></li>
-          <li><a href="/#contact">{t("nav.contact")}</a></li>
-          <li><a href="/#contact" className="nav-cta">{t("nav.orderNow")}</a></li>
-        </ul>
-        <div className="lang-toggle">{langBtns}</div>
-        <button className={`hamburger${menu ? " open" : ""}`} aria-label="Open menu" aria-expanded={menu} onClick={() => setMenu(!menu)}>
-          <span /><span /><span />
-        </button>
+    <SiteCtx.Provider value={{ lang, t, tv, openZalo }}>
+      <svg className="defs" aria-hidden="true">
+        <clipPath id="leaf" clipPathUnits="objectBoundingBox">
+          <path d="M0 .01C.35 -.04 .75 .12 1 .37C.75 .7 .4 .98 0 1Z" />
+        </clipPath>
+      </svg>
+
+      <header className={`site-header${scrolled || menu ? " solid" : ""}`}>
+        <Logo />
+        <div className="header-tools">
+          <div className="lang-toggle">
+            {(["vi", "en"] as const).map((l) => (
+              <button key={l} type="button" aria-pressed={lang === l} onClick={() => pickLang(l)}>{l.toUpperCase()}</button>
+            ))}
+          </div>
+          <a className="icon-btn" href="/varieties#search" aria-label={t("catalog.search.placeholder")}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5 5" /></svg>
+          </a>
+          <button type="button" className="icon-btn burger" aria-label="Menu" aria-expanded={menu} onClick={() => setMenu(!menu)}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d={menu ? "M6 6l12 12M18 6 6 18" : "M5 7h14M5 12h14M5 17h14"} /></svg>
+          </button>
+        </div>
+      </header>
+      <nav className={`site-menu${menu ? " open" : ""}`} onClick={(e) => { if ((e.target as HTMLElement).closest("a")) setMenu(false); }}>
+        {links}
+        <a className="menu-zalo" href={ZALO_URL} target="_blank" rel="noopener">{t("contact.form.send")}<Arrow /></a>
       </nav>
 
-      <div className={`mobile-menu${menu ? " open" : ""}`} aria-hidden={!menu} onClick={(e) => { if ((e.target as HTMLElement).closest("a")) setMenu(false); }}>
-        <a className="mobile-link" href="/varieties">{t("nav.varieties")}</a>
-        <div className="mobile-divider" />
-        <a className="mobile-link" href="/#about">{t("nav.ourFarm")}</a>
-        <div className="mobile-divider" />
-        <a className="mobile-link" href="/#care">{t("nav.careGuide")}</a>
-        <div className="mobile-divider" />
-        <a className="mobile-link" href="/#contact">{t("nav.contact")}</a>
-        <a className="mobile-link mobile-cta" href="/#contact">{t("nav.orderNow")}</a>
-        <div className="mobile-lang-toggle">{langBtns}</div>
-      </div>
-
-      {children}
+      <main>{children}</main>
 
       <footer>
-        <div className="footer-logo">Elan Orchid Farm</div>
-        <p className="footer-copy">{t("footer.copy")}</p>
-        <div className="footer-links">
-          <a href="/varieties">{t("nav.varieties")}</a>
-          <a href="/#about">{t("nav.ourFarm")}</a>
-          <a href="/#care">{t("nav.careGuide")}</a>
-          <a href="/#contact">{t("nav.contact")}</a>
-          <a href="tel:+84922696969">0922 696 969</a>
-          {/* <a href="mailto:info@thtfarm.com">info@thtfarm.com</a> */}
+        <LeafLine className="footer-line" />
+        <h2>{t("footer.title")}</h2>
+        <div className="footer-grid">
+          <div>
+            <a className="footer-phone" href="tel:+84922696969">0922 696 969</a>
+            <a className="footer-phone" href={ZALO_URL} target="_blank" rel="noopener">Zalo</a>
+          </div>
+          <div className="footer-links">{links}</div>
+          {["cold", "hot"].map((k) => (
+            <address key={k}><strong>{t(`about.${k}.title`)}</strong>{t(`about.${k}.address`)}</address>
+          ))}
         </div>
+        <p className="footer-copy"><span>{t("footer.copy")}</span><span>{t("about.tax")}</span></p>
       </footer>
 
       <div className={`zalo-modal${zalo !== null ? " open" : ""}`} onClick={(e) => { if (e.target === e.currentTarget) setZalo(null); }}>
-        <div className="zalo-card" role="dialog" aria-modal="true">
-          <h3 className="zalo-title">{t("zalo.modal.title")}</h3>
-          <p className="zalo-steps">{t("zalo.modal.steps")}</p>
-          <textarea className="zalo-text" readOnly value={zalo ?? ""} />
+        <div className="zalo-card" role="dialog" aria-modal="true" aria-labelledby="zalo-title">
+          <h2 id="zalo-title">{t("zalo.modal.title")}</h2>
+          <p>{t("zalo.modal.steps")}</p>
+          <textarea readOnly value={zalo ?? ""} aria-label={t("zalo.modal.title")} />
           <div className="zalo-actions">
-            <button type="button" className="zalo-btn zalo-copy"
+            <button type="button" className="btn btn-line"
               onClick={() => navigator.clipboard?.writeText(zalo ?? "").then(() => setCopied(true))}>
               {copied ? t("zalo.modal.copied") : t("zalo.modal.copy")}
             </button>
-            <a className="zalo-btn zalo-open" target="_blank" rel="noopener" href={ZALO_URL}>{t("zalo.modal.open")}</a>
+            <a className="btn" target="_blank" rel="noopener" href={ZALO_URL}>{t("zalo.modal.open")}</a>
           </div>
           <button type="button" className="zalo-close" onClick={() => setZalo(null)}>{t("zalo.modal.close")}</button>
         </div>

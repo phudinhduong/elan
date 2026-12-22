@@ -1,63 +1,61 @@
-/* eslint-disable @next/next/no-html-link-for-pages -- plain anchors mirror the source site's full page loads */
 "use client";
 
 import { useMemo, useState } from "react";
-import { SiteShell, StockBadge, normalize, useFadeUp, useSite, varieties } from "./shared";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { Arrow, COLORS, LeafLine, SiteShell, VarietyCard, normalize, useFadeUp, useSite, varieties } from "./shared";
+
+const PAGE = 25;
 
 export function VarietiesPage() {
   return <SiteShell><Catalog /></SiteShell>;
 }
 
 function Catalog() {
-  const { lang, t, tv } = useSite();
+  const { t } = useSite();
+  const param = useSearchParams().get("color");
+  const color = param && COLORS.includes(param) ? param : null;
   const [query, setQuery] = useState("");
-  const shown = useMemo(() => {
-    const q = normalize(query.trim());
-    return q ? varieties.filter((v) => [v.id, v.name, v.name_vi].some((s) => normalize(s).includes(q))) : varieties;
-  }, [query]);
+  const [limit, setLimit] = useState(PAGE);
+  const found = useMemo(() => {
+    const q = normalize(query);
+    return varieties.filter((v) => (!color || v.color === color)
+      && (!q || [v.id, v.name, v.name_vi].some((s) => normalize(s).includes(q))));
+  }, [query, color]);
+  const shown = useMemo(() => found.slice(0, limit), [found, limit]);
   useFadeUp(shown);
 
   return (
     <>
-      <div className="page-hero">
-        <p className="section-eyebrow">{t("catalog.eyebrow")}</p>
-        <h1 className="section-title"><span>{t("catalog.title")}</span> <em>{t("catalog.title.em")}</em></h1>
-        <p className="page-hero-desc">{t("catalog.desc")}</p>
-        <div className="catalog-search">
-          <input type="search" className="catalog-search-input" autoComplete="off" value={query}
-            onChange={(e) => setQuery(e.target.value)} placeholder={t("catalog.search.placeholder")}
+      <div className="page-top">
+        <LeafLine className="page-line" />
+        <div className="wrap page-intro">
+          <h1>{t("catalog.title")} {t("catalog.title.em")}</h1>
+          <p>{t("catalog.desc")}</p>
+        </div>
+        <div className="wrap" id="search">
+          <div className="chips">
+            {[null, ...COLORS].map((c) => (
+              <Link key={c ?? "all"} href={c ? `/varieties?color=${c}` : "/varieties"} scroll={false} replace
+                aria-current={c === color ? "true" : undefined} onClick={() => setLimit(PAGE)}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={varieties.find((v) => (c ? v.color === c : v.id === "M242"))?.image} alt="" />
+                <span>{c ? t(`color.${c}`) : t("catalog.all")}</span>
+              </Link>
+            ))}
+          </div>
+          <input type="search" className="search" autoComplete="off" value={query}
+            onChange={(e) => { setQuery(e.target.value); setLimit(PAGE); }} placeholder={t("catalog.search.placeholder")}
             aria-label={t("catalog.search.placeholder")} />
+          <span className="count" role="status">{found.length} {t("varieties.count")}</span>
         </div>
       </div>
-      <section className="catalog">
-        <div className="catalog-grid">
-          {shown.length === 0 && <p className="catalog-empty">{t("catalog.search.noresults")}</p>}
-          {shown.map((v) => {
-            const badge = lang === "vi" && v.badge_vi ? v.badge_vi : v.badge;
-            return (
-              <a key={v.id} href={`/variety.html?id=${v.id}`} className="product-card fade-up">
-                <div className="product-swatch">
-                  {v.image
-                    // eslint-disable-next-line @next/next/no-img-element
-                    ? <img src={v.image} alt={v.name} loading="lazy" style={{ width: "100%", height: "100%", objectFit: "contain", display: "block" }} />
-                    : <div className={`card-image-fill ${v.fill}`} />}
-                  {badge && <span className="card-badge">{badge}</span>}
-                </div>
-                <div className="product-info">
-                  <p className="product-species">{tv(v.species)}</p>
-                  <h2 className="product-name">{lang === "vi" ? v.name_vi : v.name}</h2>
-                  <p className="product-desc">{lang === "vi" ? v.shortDesc_vi : v.shortDesc}</p>
-                  <div className="product-meta">
-                    {([["pot", v.pot], ["bloom", v.bloom], ["light", v.light], ["care", v.care]] as const).map(([k, val]) => (
-                      <div className="meta-row" key={k}><span className="meta-label">{t(`detail.spec.${k}`)}</span><span className="meta-value">{tv(val)}</span></div>
-                    ))}
-                  </div>
-                  <div className="product-actions"><span className="btn-primary">{t("varieties.viewDetails")}</span><StockBadge id={v.id} /></div>
-                </div>
-              </a>
-            );
-          })}
-        </div>
+      <section className="wrap catalog">
+        {found.length === 0 && <p>{t("catalog.search.noresults")}</p>}
+        <div className="v-grid">{shown.map((v) => <VarietyCard key={v.id} v={v} />)}</div>
+        {found.length > limit && (
+          <button type="button" className="more" onClick={() => setLimit(limit + PAGE)}>{t("catalog.more")}<Arrow /></button>
+        )}
       </section>
     </>
   );
