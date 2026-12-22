@@ -83,18 +83,6 @@ export function VarietyCard({ v }: { v: Variety }) {
   );
 }
 
-function Logo() {
-  return (
-    <a className="logo" href="/" aria-label="Elan Orchid Farm">
-      <svg viewBox="0 0 64 64" aria-hidden="true">
-        {[0, 72, 144, 216, 288].map((r) => <ellipse key={r} cx="32" cy="15" rx="8" ry="13" transform={`rotate(${r} 32 32)`} />)}
-        <circle cx="32" cy="32" r="6" />
-      </svg>
-      <span><strong>Elan</strong><small>Orchid Farm</small></span>
-    </a>
-  );
-}
-
 export function SiteShell({ children }: { children: React.ReactNode }) {
   const [lang, setLang] = useState<Lang>("vi");
   const [scrolled, setScrolled] = useState(false);
@@ -146,7 +134,8 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
       </svg>
 
       <header className={`site-header${scrolled || menu ? " solid" : ""}`}>
-        <Logo />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <a className="logo" href="/"><img src="/sites/thtfarm/logo.webp" alt="E'lan – The Essence of Dalat" width={640} height={282} /></a>
         <div className="header-tools">
           <div className="lang-toggle">
             {(["vi", "en"] as const).map((l) => (

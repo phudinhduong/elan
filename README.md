@@ -18,7 +18,7 @@ npm run check    # lint + typecheck + production build
 - `src/components/sites/thtfarm/` — page components, styles and data
   - `data/varieties.json` — variety catalog; `photo: true` marks images that keep their photo background
   - `data/translations.json` — EN/VI strings
-- `public/sites/thtfarm/` — images and favicon (`images/th/<color>/<code>.webp` or `.png`)
+- `public/sites/thtfarm/` — logo and images (`images/th/<color>/<code>.webp` or `.png`)
 
 ## Deploy to Vercel
 

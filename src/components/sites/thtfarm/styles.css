@@ -45,11 +45,10 @@ h3 { font-size: 1.25rem; }
   background: linear-gradient(#ffffffd9, #fff0); transition: background .3s;
 }
 .site-header.solid { background: linear-gradient(100deg, #dbe98f, #a9c363); }
-.logo { display: flex; align-items: center; gap: .6rem; color: var(--ink); }
-.logo svg { width: 2.7rem; fill: #7f9b49; }
-.site-header.solid .logo svg { fill: var(--deep); }
-.logo strong { display: block; font: 600 1.9rem/1 var(--font-display); }
-.logo small { display: block; font-size: .72rem; font-weight: 500; }
+.logo { margin-left: -2rem; }
+/* Darkened because the gold was drawn for a dark ground and fades on light ones. */
+.logo img { width: 170px; height: auto; filter: brightness(.78); transition: width .3s, filter .3s; }
+.site-header.solid .logo img { width: 130px; filter: brightness(.5) saturate(1.2); }
 .header-tools { display: flex; align-items: center; gap: 1rem; }
 .lang-toggle button { padding: .5rem; font-size: .85rem; cursor: pointer; }
 .lang-toggle [aria-pressed="true"] { font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
@@ -199,6 +198,8 @@ address strong { display: block; font-weight: 600; }
 @media (max-width: 760px) {
   .wrap { width: calc(100% - 2.2rem); }
   .site-header { padding: .7rem 1.1rem; }
+  .logo { margin-left: -.4rem; }
+  .logo img, .site-header.solid .logo img { width: 125px; }
   .header-tools { gap: .3rem; }
   .site-menu { padding: 7rem 1.1rem 2rem; }
   .hero { height: auto; min-height: 0; padding-top: 56svh; }
