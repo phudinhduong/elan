@@ -19,24 +19,26 @@ const dict = translations as Record<Lang, Record<string, string>>;
 const SUPABASE_URL = "https://hzdevyyfpfximwlycnui.supabase.co";
 // public anon key, shipped client-side by the source site as well
 const SUPABASE_ANON_KEY = "sb_publishable_fMvTRik9L-d-YvK1HIeXJA_6CPOEuVP";
-const ZALO_URL = "https://zalo.me/0922696969";
+export const ZALO_URL = "https://zalo.me/0922696969";
 
 export const normalize = (s: string) =>
   s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase();
 
-export function buildOrderMessage(f: Record<string, string | undefined> = {}) {
-  const lines = ["Hello Elan Orchid Farm! / Xin chào Elan Orchid Farm!", ""];
-  if (f.variety) lines.push("Variety / Giống: " + f.variety);
-  if (f.interest) lines.push("Interested in / Quan tâm: " + f.interest);
-  if (f.quantity) lines.push("Quantity / Số lượng: " + f.quantity);
-  if (f.name) lines.push("Name / Tên: " + f.name);
-  if (f.email) lines.push("Email: " + f.email);
-  if (f.message) lines.push("Message / Nội dung: " + f.message);
-  return lines.join("\n");
-}
+export const buildOrderMessage = (variety: string) =>
+  `Xin chào Elan Orchid Farm!\n\nTôi muốn đặt giống: ${variety}`;
+
+// Variety spec values are stored in English; Vietnamese shown when lang is "vi".
+const VI_VALUES: Record<string, string> = {
+  "Phalaenopsis hybrid": "Lan hồ điệp lai",
+  '3.6"': "Chậu 9 cm (3,6 inch)",
+  "3–4 months": "3–4 tháng",
+  "Bright indirect": "Sáng, tránh nắng trực tiếp",
+  "Beginner-friendly": "Dễ chăm, hợp người mới",
+  "Every 7–10 days": "7–10 ngày tưới một lần",
+};
 
 type Ctx = {
-  lang: Lang; t: (k: string) => string; avail: Record<string, number>;
+  lang: Lang; t: (k: string) => string; tv: (s: string) => string; avail: Record<string, number>;
   openZalo: (text: string) => void;
 };
 const SiteCtx = createContext<Ctx>(null as unknown as Ctx);
@@ -69,6 +71,7 @@ export function SiteShell({ children, solidNav = false }: { children: React.Reac
   const [copied, setCopied] = useState(false);
 
   const t = (k: string) => dict[lang][k] ?? k;
+  const tv = (s: string) => (lang === "vi" ? VI_VALUES[s] ?? s : s);
 
   useEffect(() => {
     const saved = localStorage.getItem("lang");
@@ -109,7 +112,7 @@ export function SiteShell({ children, solidNav = false }: { children: React.Reac
   );
 
   return (
-    <SiteCtx.Provider value={{ lang, t, avail, openZalo }}>
+    <SiteCtx.Provider value={{ lang, t, tv, avail, openZalo }}>
       <nav id="nav" className={scrolled || solidNav ? "scrolled" : ""}>
         <a className="nav-logo" href="/">Elan Orchid Farm</a>
         <ul className="nav-links">

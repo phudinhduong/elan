@@ -9,7 +9,7 @@ export function VarietiesPage() {
 }
 
 function Catalog() {
-  const { lang, t } = useSite();
+  const { lang, t, tv } = useSite();
   const [query, setQuery] = useState("");
   const shown = useMemo(() => {
     const q = normalize(query.trim());
@@ -26,7 +26,7 @@ function Catalog() {
         <div className="catalog-search">
           <input type="search" className="catalog-search-input" autoComplete="off" value={query}
             onChange={(e) => setQuery(e.target.value)} placeholder={t("catalog.search.placeholder")}
-            aria-label="Search varieties by code or name" />
+            aria-label={t("catalog.search.placeholder")} />
         </div>
       </div>
       <section className="catalog">
@@ -44,12 +44,12 @@ function Catalog() {
                   {badge && <span className="card-badge">{badge}</span>}
                 </div>
                 <div className="product-info">
-                  <p className="product-species">{v.species}</p>
+                  <p className="product-species">{tv(v.species)}</p>
                   <h2 className="product-name">{lang === "vi" ? v.name_vi : v.name}</h2>
                   <p className="product-desc">{lang === "vi" ? v.shortDesc_vi : v.shortDesc}</p>
                   <div className="product-meta">
                     {([["pot", v.pot], ["bloom", v.bloom], ["light", v.light], ["care", v.care]] as const).map(([k, val]) => (
-                      <div className="meta-row" key={k}><span className="meta-label">{t(`detail.spec.${k}`)}</span><span className="meta-value">{val}</span></div>
+                      <div className="meta-row" key={k}><span className="meta-label">{t(`detail.spec.${k}`)}</span><span className="meta-value">{tv(val)}</span></div>
                     ))}
                   </div>
                   <div className="product-actions"><span className="btn-primary">{t("varieties.viewDetails")}</span><StockBadge id={v.id} /></div>

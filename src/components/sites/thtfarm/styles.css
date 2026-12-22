@@ -345,6 +345,9 @@ section { padding: 6rem 6rem; }
 .highlight { border-left: 2px solid var(--petal); padding-left: 1rem; }
 .highlight-title { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--rose); margin-bottom: 0.3rem; }
 .highlight-value { font-family: var(--font-display); font-size: 1.2rem; font-weight: 300; color: var(--bark); }
+.about-tax { font-size: 0.85rem; color: rgba(45,36,24,0.55); }
+.highlight-output { font-size: 0.85rem; color: var(--bark); }
+.highlight-desc { font-size: 0.82rem; line-height: 1.5; color: rgba(45,36,24,0.6); margin-top: 0.3rem; }
 
 /* ── Care Guide ── */
 #care { background: var(--bark); color: var(--cream); padding: 5rem 6rem; }
@@ -381,6 +384,7 @@ textarea { resize: vertical; min-height: 120px; }
   cursor: pointer; transition: background 0.2s; margin-top: 0.5rem;
 }
 .form-submit:hover { background: var(--bark); }
+a.form-submit { display: block; text-align: center; text-decoration: none; }
 .form-note {
   font-size: 0.78rem; line-height: 1.6; color: rgba(45,36,24,0.55);
   margin-top: 0.9rem;

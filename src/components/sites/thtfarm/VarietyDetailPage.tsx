@@ -10,22 +10,22 @@ export function VarietyDetailPage() {
 }
 
 function Detail() {
-  const { lang, t, openZalo } = useSite();
+  const { lang, t, tv, openZalo } = useSite();
   const id = useSearchParams().get("id");
   const v = varieties.find((x) => x.id === id);
   const [photo, setPhoto] = useState(0);
   const [ordered, setOrdered] = useState(false);
 
   useEffect(() => {
-    document.title = v ? `${lang === "vi" ? v.name_vi : v.name} — Elan Orchid Farm` : "Not found — Elan Orchid Farm";
-  }, [v, lang]);
+    document.title = v ? `${lang === "vi" ? v.name_vi : v.name} — Elan Orchid Farm` : `${t("detail.notfound")} — Elan Orchid Farm`;
+  }, [v, lang, t]);
 
   if (!v) {
     return (
       <div className="detail-hero" id="detailHero">
         <div style={{ padding: "10rem 3rem", textAlign: "center", gridColumn: "1/-1" }}>
-          <p style={{ fontSize: "1rem", color: "#9b5e6a", marginBottom: "1rem" }}>Variety not found</p>
-          <a href="/varieties" style={{ fontSize: "0.85rem", color: "#2d2418" }}>← Back to all varieties</a>
+          <p style={{ fontSize: "1rem", color: "#9b5e6a", marginBottom: "1rem" }}>{t("detail.notfound")}</p>
+          <a href="/varieties" style={{ fontSize: "0.85rem", color: "#2d2418" }}>{t("detail.backAll")}</a>
         </div>
       </div>
     );
@@ -53,7 +53,7 @@ function Detail() {
               {photos.map((src, i) => (
                 <button key={src} type="button" className={`swatch-thumb${i === photo ? " active" : ""}`} onClick={() => setPhoto(i)}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={src} alt={`Photo ${i + 1}`} />
+                  <img src={src} alt={`${name} ${i + 1}`} />
                 </button>
               ))}
             </div>
@@ -61,17 +61,17 @@ function Detail() {
         </div>
         <div className="detail-info">
           <a className="detail-back" href="/varieties">{t("detail.back")}</a>
-          <p className="detail-species">{v.species}</p>
+          <p className="detail-species">{tv(v.species)}</p>
           <h1 className="detail-name">{name}</h1>
           <p className="detail-desc">{lang === "vi" ? v.longDesc_vi : v.longDesc}</p>
           <div className="detail-specs">
             {specs.map((k) => (
-              <div className="spec" key={k}><span className="spec-label">{t(`detail.spec.${k}`)}</span><span className="spec-value">{v[k]}</span></div>
+              <div className="spec" key={k}><span className="spec-label">{t(`detail.spec.${k}`)}</span><span className="spec-value">{tv(v[k])}</span></div>
             ))}
           </div>
           <div className="detail-stock"><StockBadge id={v.id} /></div>
           <div className="detail-actions">
-            <button type="button" className="btn-primary" onClick={() => { openZalo(buildOrderMessage({ variety: name })); setOrdered(true); }}>
+            <button type="button" className="btn-primary" onClick={() => { openZalo(buildOrderMessage(name)); setOrdered(true); }}>
               {ordered ? t("detail.ordered") : t("detail.order")}
             </button>
             <a className="btn-ghost" href="/#contact">{t("detail.enquire")}</a>
@@ -92,7 +92,7 @@ function Detail() {
               </div>
               <div className="related-body">
                 <div className="related-name">{lang === "vi" ? r.name_vi : r.name}</div>
-                <div className="related-species">{r.species}</div>
+                <div className="related-species">{tv(r.species)}</div>
               </div>
             </a>
           ))}

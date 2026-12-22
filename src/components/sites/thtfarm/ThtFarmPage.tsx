@@ -2,7 +2,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { SiteShell, StockBadge, buildOrderMessage, normalize, useFadeUp, useSite, varieties, type Variety } from "./shared";
+import { SiteShell, StockBadge, ZALO_URL, normalize, useFadeUp, useSite, varieties, type Variety } from "./shared";
 
 const IMG = "/sites/thtfarm/images/";
 
@@ -11,10 +11,8 @@ export function ThtFarmPage() {
 }
 
 function Home() {
-  const { lang, t, openZalo } = useSite();
+  const { lang, t, tv } = useSite();
   const [query, setQuery] = useState("");
-  const [form, setForm] = useState({ name: "", email: "", interest: "", quantity: "", message: "" });
-  const [sent, setSent] = useState(false);
   const vname = (v: Variety) => (lang === "vi" ? v.name_vi : v.name);
 
   const shown = useMemo(() => {
@@ -22,17 +20,6 @@ function Home() {
     return q ? varieties.filter((v) => [v.id, v.name, v.name_vi].some((s) => normalize(s).includes(q))) : varieties;
   }, [query]);
   useFadeUp(shown);
-
-  const submit = (e: React.FormEvent) => {
-    e.preventDefault();
-    openZalo(buildOrderMessage(form));
-    setSent(true);
-  };
-
-  const field = (k: keyof typeof form) => ({
-    value: form[k], onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
-      setForm({ ...form, [k]: e.target.value }),
-  });
 
   return (
     <>
@@ -52,7 +39,7 @@ function Home() {
           </div>
         </div>
         <div className="hero-image-col"><div className="orchid-label">Elan</div></div>
-        <div className="scroll-hint"><div className="scroll-hint-line" />Scroll</div>
+        <div className="scroll-hint"><div className="scroll-hint-line" />{t("hero.scroll")}</div>
       </section>
 
       <section id="varieties">
@@ -66,7 +53,7 @@ function Home() {
         <div className="varieties-search fade-up">
           <input type="search" className="varieties-search-input" autoComplete="off" value={query}
             onChange={(e) => setQuery(e.target.value)} placeholder={t("catalog.search.placeholder")}
-            aria-label="Search varieties by code or name" />
+            aria-label={t("catalog.search.placeholder")} />
         </div>
         <div className="varieties-grid">
           {shown.length === 0 && <p className="catalog-empty">{t("catalog.search.noresults")}</p>}
@@ -82,7 +69,7 @@ function Home() {
                   {badge && <span className="card-badge">{badge}</span>}
                 </div>
                 <div className="card-body">
-                  <p className="card-variety">{v.species}</p>
+                  <p className="card-variety">{tv(v.species)}</p>
                   <h3 className="card-name">{vname(v)}</h3>
                   <p className="card-desc">{lang === "vi" ? v.shortDesc_vi : v.shortDesc}</p>
                   <div className="card-footer">
@@ -99,7 +86,7 @@ function Home() {
       <section id="about">
         <div className="about-image-wrap fade-up">
           <div className="about-img-block">{/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={IMG + "Farm.jpg"} alt="Our greenhouse" style={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: 4 }} />
+            <img src={IMG + "Farm.jpg"} alt="Vườn lan" style={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: 4 }} />
           </div>
           <div className="about-stat">
             <div className="stat-number">{t("about.stat.number")}</div>
@@ -109,14 +96,15 @@ function Home() {
         <div className="about-text fade-up">
           <p className="section-eyebrow">{t("about.eyebrow")}</p>
           <h2 className="section-title"><span>{t("about.title")}</span> <em>{t("about.title.em")}</em></h2>
-          <p className="about-body">{t("about.body1")}</p>
-          <p className="about-body">{t("about.body2")}</p>
-          <p className="about-body">{t("about.body3")}</p>
+          <p className="about-body">{t("about.company.value")}</p>
+          <p className="about-body about-tax">{t("about.tax")}</p>
           <div className="about-highlights">
-            {[1, 2, 3].map((i) => (
-              <div className="highlight" key={i}>
-                <div className="highlight-title">{t(`about.highlight${i}.title`)}</div>
-                <div className="highlight-value">{t(`about.highlight${i}.value`)}</div>
+            {["cold", "hot"].map((k) => (
+              <div className="highlight" key={k}>
+                <div className="highlight-title">{t(`about.${k}.title`)}</div>
+                <div className="highlight-value">{t(`about.${k}.value`)}</div>
+                <div className="highlight-output">{t(`about.${k}.output`)}</div>
+                <div className="highlight-desc">{t(`about.${k}.address`)}</div>
               </div>
             ))}
           </div>
@@ -145,40 +133,7 @@ function Home() {
               <h2 className="section-title"><span>{t("contact.title")}</span> <em>{t("contact.title.em")}</em></h2>
               <p className="contact-intro">{t("contact.intro")}</p>
             </div>
-            <form className="contact-form" onSubmit={submit}>
-              <div className="form-row">
-                <div className="form-group">
-                  <label htmlFor="name">{t("contact.form.name")}</label>
-                  <input type="text" id="name" required placeholder={t("contact.form.name.placeholder")} {...field("name")} />
-                </div>
-                <div className="form-group">
-                  <label htmlFor="email">{t("contact.form.email")}</label>
-                  <input type="email" id="email" required placeholder={t("contact.form.email.placeholder")} {...field("email")} />
-                </div>
-              </div>
-              <div className="form-group">
-                <label htmlFor="interest">{t("contact.form.interest")}</label>
-                <select id="interest" {...field("interest")}>
-                  <option value="">{t("contact.form.interest.placeholder")}</option>
-                  {varieties.map((v) => <option key={v.id} value={vname(v)}>{vname(v)}</option>)}
-                  <option value={t("contact.form.interest.wedding")}>{t("contact.form.interest.wedding")}</option>
-                  <option value={t("contact.form.interest.wholesale")}>{t("contact.form.interest.wholesale")}</option>
-                  <option value={t("contact.form.interest.general")}>{t("contact.form.interest.general")}</option>
-                </select>
-              </div>
-              <div className="form-group">
-                <label htmlFor="quantity">{t("contact.form.quantity")}</label>
-                <input type="text" id="quantity" placeholder={t("contact.form.quantity.placeholder")} {...field("quantity")} />
-              </div>
-              <div className="form-group">
-                <label htmlFor="message">{t("contact.form.message")}</label>
-                <textarea id="message" placeholder={t("contact.form.message.placeholder")} {...field("message")} />
-              </div>
-              <button type="submit" className="form-submit" style={sent ? { background: "#4a6741" } : undefined}>
-                {sent ? t("contact.form.sent") : t("contact.form.send")}
-              </button>
-              <p className="form-note">{t("contact.form.zaloNote")}</p>
-            </form>
+            <a className="form-submit" href={ZALO_URL} target="_blank" rel="noopener">{t("contact.form.send")}</a>
           </div>
           <div className="map-panel">
             <div>
@@ -194,6 +149,8 @@ function Home() {
             <Row icon="📍" label={t("map.address.label")}><span dangerouslySetInnerHTML={{ __html: t("map.address.value") }} /></Row>
             */}
             <div className="map-details">
+              <Row icon="📍" label={t("about.cold.title")}>{t("about.cold.address")}</Row>
+              <Row icon="📍" label={t("about.hot.title")}>{t("about.hot.address")}</Row>
               <Row icon="📞" label={t("map.hotline.label")}><a href="tel:+84922696969">0922 696 969</a></Row>
               <Row icon="🕐" label={t("map.visits.label")}>{t("map.visits.value")}</Row>
               <Row icon="🌿" label={t("map.shipping.label")}>{t("map.shipping.value")}</Row>

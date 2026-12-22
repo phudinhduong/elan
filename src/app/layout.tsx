@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Elan Orchid Farm — Premium Phalaenopsis Orchids",
-  description: "Premium phalaenopsis orchids grown in the Lâm Đồng highlands from certified Taiwanese stock — genuine, original varieties.",
+  title: "Elan Orchid Farm — Lan hồ điệp cao cấp",
+  description: "Lan hồ điệp cao cấp từ Công ty TNHH Hoa Lan Nghĩa Hưng Đà Lạt — vườn lạnh Lâm Đồng và vườn nóng TP. Hồ Chí Minh.",
   icons: { icon: "/sites/thtfarm/favicon.svg" },
 };
 
