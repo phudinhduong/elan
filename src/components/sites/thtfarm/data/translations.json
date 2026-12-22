@@ -88,7 +88,9 @@
     "detail.spec.code": "Variety code",
     "detail.spec.group": "Colour group",
     "detail.spec.species": "Species",
-    "footer.title": "Questions or want to know more about our orchids?"
+    "footer.title": "Questions or want to know more about our orchids?",
+    "slider.prev": "Previous colour group",
+    "slider.next": "Next colour group"
   },
   "vi": {
     "nav.varieties": "Giống hoa",
@@ -179,6 +181,8 @@
     "detail.spec.code": "Mã hoa",
     "detail.spec.group": "Nhóm màu",
     "detail.spec.species": "Loài",
-    "footer.title": "Bạn muốn biết thêm về giống lan của chúng tôi?"
+    "footer.title": "Bạn muốn biết thêm về giống lan của chúng tôi?",
+    "slider.prev": "Nhóm màu trước",
+    "slider.next": "Nhóm màu tiếp theo"
   }
 }

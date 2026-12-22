@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-img-element -- plain images, as elsewhere in this site */
 "use client";
 
+import { useRef } from "react";
 import { Arrow, COLORS, IMG, LeafLine, SiteShell, ZALO_URL, useFadeUp, useSite, varieties } from "./shared";
 
 // Greenhouse photos standing for each colour group.
@@ -29,6 +30,15 @@ export function ThtFarmPage() {
 function Home() {
   const { t } = useSite();
   useFadeUp(null);
+  const cards = useRef<HTMLDivElement>(null);
+  /** Move one card left or right, wrapping round at either end. */
+  const slide = (dir: 1 | -1) => {
+    const el = cards.current!;
+    const [a, b] = el.children as unknown as HTMLElement[];
+    const end = el.scrollWidth - el.clientWidth;
+    const left = el.scrollLeft + dir * (b.offsetLeft - a.offsetLeft);
+    el.scrollTo({ left: left > end + 5 ? 0 : left < -5 ? end : left });
+  };
 
   return (
     <>
@@ -40,13 +50,17 @@ function Home() {
           <h1>{t("hero.title")}<br />{t("hero.title.em")}</h1>
           <p>{t("hero.eyebrow")}</p>
         </div>
-        <div className="hero-cards">
-          {["hong-trang", "vang-xanh", "tim-dot-bien"].map((c) => (
-            <a key={c} href={`/varieties?color=${c}`}>
-              <img src={varieties.find((v) => v.color === c && !v.photo)?.image} alt="" />
-              {t(`color.${c}`)}
-            </a>
-          ))}
+        <div className="hero-slider">
+          <button type="button" aria-label={t("slider.prev")} onClick={() => slide(-1)}><Arrow back /></button>
+          <div className="hero-cards" ref={cards}>
+            {COLORS.map((c) => (
+              <a key={c} href={`/varieties?color=${c}`}>
+                <img src={varieties.find((v) => v.color === c)?.image} alt="" />
+                {t(`color.${c}`)}
+              </a>
+            ))}
+          </div>
+          <button type="button" aria-label={t("slider.next")} onClick={() => slide(1)}><Arrow /></button>
         </div>
       </section>
 
