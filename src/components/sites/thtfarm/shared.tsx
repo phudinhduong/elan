@@ -69,18 +69,22 @@ export function LeafLine({ className }: { className: string }) {
   );
 }
 
-export function VarietyCard({ v }: { v: Variety }) {
+/** Links to the variety page, or holds `children` (order controls) instead. */
+export function VarietyCard({ v, children }: { v: Variety; children?: React.ReactNode }) {
   const { t } = useSite();
-  return (
-    <a href={`/variety.html?id=${encodeURIComponent(v.id)}`} className="v-card fade-up">
+  const body = (
+    <>
       <div className={`v-card-img${v.photo ? " photo" : ""}`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={v.image} alt="" loading="lazy" />
       </div>
       <h3>{v.id}</h3>
       <p>{t(`color.${v.color}`)}</p>
-    </a>
+    </>
   );
+  return children
+    ? <div className="v-card fade-up">{body}{children}</div>
+    : <a href={`/variety.html?id=${encodeURIComponent(v.id)}`} className="v-card fade-up">{body}</a>;
 }
 
 export function SiteShell({ children }: { children: React.ReactNode }) {
@@ -118,6 +122,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
 
   const links = (
     <>
+      <a href="/dat-hoa-tet">{t("tet.title")}</a>
       <a href="/varieties">{t("nav.varieties")}</a>
       <a href="/#about">{t("nav.ourFarm")}</a>
       <a href="/#care">{t("nav.careGuide")}</a>
@@ -164,6 +169,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
           <div>
             <a className="footer-phone" href="tel:+84922696969">0922 696 969</a>
             <a className="footer-phone" href={ZALO_URL} target="_blank" rel="noopener">Zalo</a>
+            <a className="footer-mail" href="mailto:elanorchids@gmail.com">elanorchids@gmail.com</a>
           </div>
           <div className="footer-links">{links}</div>
           {["cold", "hot"].map((k) => (

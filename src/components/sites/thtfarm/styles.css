@@ -73,6 +73,7 @@ h3 { font-size: 1.25rem; }
 .hero-line { left: 0; top: 43%; width: 60%; height: 60%; color: var(--deep); clip-path: inset(0 0 63% 0); }
 .hero-text { position: absolute; left: 3.5rem; top: 57%; width: min(36%, 500px); }
 .hero-text p { margin-top: 1rem; font-size: 1.1rem; max-width: 22rem; }
+.hero-text .btn { margin-top: 1.2rem; }
 .hero-slider { position: absolute; right: 3.5rem; bottom: 1.7rem; display: flex; align-items: center; gap: .8rem; }
 .hero-slider button { border-radius: 50%; background: #fff; color: var(--green); cursor: pointer; }
 .hero-slider button:hover { background: var(--green); color: #fff; }
@@ -152,7 +153,7 @@ h3 { font-size: 1.25rem; }
 .catalog { padding: 3rem 0 6rem; }
 .catalog > .more { display: flex; margin: 3rem auto 0; }
 .v-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1.7rem; }
-.v-card { padding: 1rem 1rem 1.3rem; border-radius: 18px; background: #fff; text-align: center; box-shadow: 0 4px 18px #43524812; }
+.v-card { min-width: 0; padding: 1rem 1rem 1.3rem; border-radius: 18px; background: #fff; text-align: center; box-shadow: 0 4px 18px #43524812; }
 .v-card.visible { transition: opacity .7s, transform .3s; }
 .v-card-img { height: 170px; margin-bottom: 1rem; display: grid; place-items: center; }
 .v-card-img img { max-width: 88%; max-height: 150px; }
@@ -167,9 +168,58 @@ h3 { font-size: 1.25rem; }
 .detail h1 { margin-bottom: 1rem; }
 .detail h2 { margin: 1.8rem 0 .8rem; font-size: 1.4rem; color: var(--green); }
 .detail table { width: 100%; margin-bottom: 2rem; font-size: .95rem; }
+.detail .btn { margin: 0 .4rem .7rem 0; }
 .detail th { width: 45%; padding: .4rem 1rem .4rem 0; text-align: left; font-weight: 600; vertical-align: top; }
 .not-found { min-height: 70vh; }
 .not-found .more { margin-top: 2rem; }
+
+/* Tet order page */
+/* The header scrolls away here so the pinned search and the order bar leave room for the flowers. */
+.site-header:has(~ main .tools) { position: absolute; }
+.page-top:has(+ .catalog > .tools) { padding: 8.5rem 0 2rem; }
+.page-top:has(+ .catalog > .tools) .page-intro { margin-bottom: 0; }
+.catalog:has(.tools) { padding-top: 0; scroll-margin-top: -110px; }
+.tools {
+  position: sticky; top: 0; z-index: 20; margin-bottom: 1.2rem; padding: .8rem 0; display: flex; flex-wrap: wrap; align-items: center; gap: .7rem 1rem;
+  background: var(--cream); box-shadow: 0 0 0 100vmax var(--cream); clip-path: inset(0 -100vmax);
+}
+.tools .search { order: -1; background: #fff; }
+.tools .count { order: -1; margin: 0; }
+.tools .chips { display: flex; flex: 1 1 auto; flex-wrap: nowrap; gap: .5rem; margin: 0; padding: 3px; overflow-x: auto; scrollbar-width: none; }
+.tools .chips a { flex: none; display: flex; align-items: center; gap: .5rem; width: auto; min-height: 2.75rem; padding: 0 1rem 0 .4rem; border: 1.5px solid #c5d1a8; border-radius: 99px; white-space: nowrap; }
+.tools .chips img { width: 2.1rem; height: 2.1rem; margin: 0; padding: 0; }
+.tools .chips a span, .tools .chips a:hover span { padding: 0; background: none; }
+.tools .chips [aria-current] { background: var(--green); border-color: var(--green); }
+.qty { display: flex; justify-content: center; gap: .5rem; margin-top: .9rem; }
+.qty button { flex: none; width: 2.75rem; height: 2.75rem; border-radius: 50%; background: #e6edd6; color: var(--green); font-size: 1.4rem; line-height: 1; cursor: pointer; }
+.qty input { flex: 0 1 4.6rem; width: 4.6rem; min-width: 0; height: 2.75rem; border: 1.5px solid #a9b98c; border-radius: 10px; background: #fff; text-align: center; font-weight: 600; appearance: textfield; }
+.qty input::-webkit-inner-spin-button { appearance: none; }
+.v-card:has(.qty input:not(:placeholder-shown)) { box-shadow: 0 0 0 3px var(--green); }
+.order { display: grid; gap: 3rem; padding-bottom: 5rem; }
+.order h2 { margin-bottom: 1.2rem; }
+.order-list li { display: flex; flex-wrap: wrap; gap: .6rem 1.2rem; align-items: center; padding: .5rem 0; border-bottom: 1px solid #c5d1a8; }
+.order-list img { width: 2.8rem; height: 2.8rem; object-fit: contain; }
+.order-list strong { min-width: 5rem; }
+.order-list .qty { margin: 0; }
+.order-list label { display: flex; align-items: center; gap: .6rem; font-size: .95rem; }
+.order-list .remove { margin-left: auto; padding: .4rem; text-decoration: underline; cursor: pointer; }
+.order form { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
+.order form h2, .order .wide { grid-column: 1 / -1; margin-bottom: 0; }
+.order form label { font-weight: 500; }
+.order form label :is(input, textarea), .order-list label input { display: block; width: 100%; margin-top: .35rem; padding: .75rem 1rem; border: 1.5px solid var(--deep); border-radius: 12px; background: #fff; font-weight: 400; }
+.order-list label input { width: 7rem; margin: 0; padding: .55rem .8rem; }
+.order .trap { position: absolute; left: -9999px; }
+.order-bar {
+  position: sticky; bottom: 0; z-index: 30; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .6rem 2rem;
+  padding: .8rem 1.1rem calc(.8rem + env(safe-area-inset-bottom)); background: #fff; box-shadow: 0 -4px 18px #43524826; font-weight: 500;
+}
+.order-bar p { flex-basis: 100%; color: #a3263a; text-align: center; }
+.order-bar > a { padding: .6rem 0; text-decoration: underline; text-underline-offset: 4px; }
+.order-bar p a { text-decoration: underline; white-space: nowrap; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.order-done { min-height: 80vh; }
+.order-done p { margin: 1rem 0; font-size: 1.1rem; }
+.order-done .order-list { max-width: 40rem; }
 
 /* Footer */
 footer { position: relative; padding: 5rem 3.5rem 2.5rem; background: var(--deep); color: var(--cream); overflow: hidden; }
@@ -177,6 +227,7 @@ footer > * { position: relative; }
 footer .footer-line { position: absolute; right: -4%; top: -60px; width: 76%; height: 640px; color: #f4e27c; opacity: .45; transform: scaleX(-1); }
 .footer-grid { display: grid; grid-template-columns: 1.3fr 1fr 1fr 1fr; gap: 2.5rem; margin: 2.2rem 0 4rem; }
 .footer-phone { display: block; font-size: 1.5rem; }
+.footer-mail { display: block; margin-top: .4rem; }
 .footer-links a { display: block; padding: .2rem 0; }
 footer a:hover { text-decoration: underline; text-underline-offset: 4px; }
 address { font-style: normal; }
@@ -227,7 +278,17 @@ address strong { display: block; font-weight: 600; }
   .about-photo { margin-left: -1.1rem; }
   .about dl { gap: 1.2rem; }
   .care { padding: 4rem 0; }
-  .cta, .page-intro, .detail { grid-template-columns: 1fr; }
+  .cta, .page-intro, .detail, .order form { grid-template-columns: 1fr; }
+  .page-top:has(+ .catalog > .tools) { padding-top: 7rem; }
+  .tools .search { flex: 1; min-width: 0; }
+  .tools .count { font-size: .85rem; }
+  .tools .chips { flex-basis: 100%; }
+  .qty { gap: .3rem; }
+  .order-list strong { flex: 1; }
+  .order-list li { column-gap: .7rem; }
+  .order-list label input { width: 5rem; }
+  .order { gap: 2.5rem; }
+  .order-bar { justify-content: space-between; }
   .cta { margin-bottom: 4rem; }
   .cta-text { padding: 2rem 1.4rem; }
   .page-top { padding-top: 8rem; }
@@ -237,6 +298,7 @@ address strong { display: block; font-weight: 600; }
   .chips img { height: 56px; }
   .count { display: block; margin: .8rem 0 0; }
   .v-grid { grid-template-columns: 1fr 1fr; gap: .9rem; }
+  .v-card { padding-inline: .5rem; }
   .v-card-img, .v-card-img.photo img { height: 130px; }
   .v-card-img img { max-height: 120px; }
   .detail-img { height: 340px; padding: 1.4rem; }

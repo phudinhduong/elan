@@ -60,7 +60,8 @@ function Detail() {
                   ))}
                 </tbody>
               </table>
-              <button type="button" className="btn" onClick={() => { openZalo(buildOrderMessage(name)); setOrdered(true); }}>
+              <a className="btn" href={`/dat-hoa-tet?ma=${encodeURIComponent(v.id)}`}>{t("tet.title")}</a>{" "}
+              <button type="button" className="btn btn-line" onClick={() => { openZalo(buildOrderMessage(name)); setOrdered(true); }}>
                 {ordered ? t("detail.ordered") : t("detail.order")}
               </button>
             </div>

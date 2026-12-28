@@ -49,6 +49,7 @@ function Home() {
         <div className="hero-text">
           <h1>{t("hero.title")}<br />{t("hero.title.em")}</h1>
           <p>{t("hero.eyebrow")}</p>
+          <a className="btn" href="/dat-hoa-tet">{t("tet.title")}</a>
         </div>
         <div className="hero-slider">
           <button type="button" aria-label={t("slider.prev")} onClick={() => slide(-1)}><Arrow back /></button>
