@@ -191,7 +191,7 @@ function trangDon(don, luc, logo) {
     <p style="margin: 14px 0 28px">Phiếu này ghi nhận yêu cầu đặt hoa, chưa phải hóa đơn. Đơn có hiệu lực sau khi vườn xác nhận giá và còn hàng.</p>
     <div class="vach">&nbsp;</div>
     <table class="chan"><tr><td style="width: 50%"><b>Vườn lạnh</b><br>476, thôn R'Chai 2, xã Đức Trọng, tỉnh Lâm Đồng</td>
-      <td><b>Vườn nóng</b><br>Xã Bàu Lâm, TP. Hồ Chí Minh</td><td style="text-align: right"><b>Website</b><br><a href="https://elanhodiep.com">elanhodiep.com</a></td></tr></table>
+      <td><b>Vườn nóng</b><br>Xã Bàu Lâm, TP. Hồ Chí Minh</td><td style="text-align: right"><b>Website</b><br><a href="https://elanorchids.com">elanorchids.com</a></td></tr></table>
   </div></body></html>`;
 }
 

@@ -7,7 +7,7 @@ import { Catalog } from "./VarietiesPage";
 import { SiteShell, VarietyCard, useSite, varieties } from "./shared";
 
 // Web app URL of apps-script/dat-hoa-tet.gs, deployed in the elanorchids Google account.
-const ORDER_URL = "https://script.google.com/macros/s/AKfycbyt4LlWYnq_ErRe7p08dBaEYM3_wmEubmDrYFgpEjU5QcBViur92RJkEgBgdy6moppymg/exec";
+const ORDER_URL = "https://script.google.com/macros/s/AKfycbxVNMQ_lJq6uSCNOvtVWqGVU1msCwtqpy0oqI62bRMvptRoAbsQMXGgoVSZ_BCMXSPH/exec";
 const DRAFT = "dat-hoa-tet-2";
 const STEP = 20;
 const MAX = 100000;
